@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:3000/api/donations",
+  baseURL: import.meta.env.VITE_API_BASE_URL + "/api/donations",
   withCredentials: true,
 });
 

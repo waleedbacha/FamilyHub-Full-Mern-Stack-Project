@@ -3,7 +3,7 @@ import axios from "axios";
 
 // Setup API with cookies
 const API = axios.create({
-  baseURL: "http://localhost:3000/api/products",
+  baseURL: import.meta.env.VITE_API_BASE_URL + "/api/products",
   withCredentials: true,
 });
 
@@ -54,7 +54,7 @@ export const updateProduct = createAsyncThunk(
 
       for (const key in updatedData) {
         if (key === "imageFile" && updatedData.imageFile) {
-          formData.append("image", updatedData.imageFile); 
+          formData.append("image", updatedData.imageFile);
         } else if (key !== "image" && key !== "imageFile") {
           formData.append(key, updatedData[key]);
         }

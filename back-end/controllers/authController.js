@@ -10,10 +10,17 @@ const generateToken = (user) => {
   const token = jwt.sign({ id: user._id, role: user.role }, JWT_TOKEN, {
     expiresIn: "7d",
   });
-  console.log(token);
+  // console.log(token);
   return token;
 };
-
+const isProd = process.env.NODE_ENV === "production";
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? "none" : "lax",
+  path: "/",
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+};
 export const registerUser = async (req, res) => {
   try {
     const {
@@ -62,12 +69,7 @@ export const registerUser = async (req, res) => {
       role,
       permissions,
     });
-    res.cookie("token", generateToken(user), {
-      httpOnly: true,
-      secure: false,
-      sameSite: "Strict",
-      maxAge: 60 * 60 * 1000,
-    });
+    res.cookie("token", generateToken(user), cookieOptions);
     res.status(200).json({
       user: {
         id: user._id,
@@ -90,12 +92,7 @@ export const loginUser = async (req, res) => {
     const { email, password } = req.body;
     const user = await userModel.findOne({ email });
     if (user && (await user.matchPassword(password))) {
-      res.cookie("token", generateToken(user), {
-        httpOnly: true,
-        secure: false,
-        sameSite: "Strict",
-        maxAge: 60 * 60 * 1000,
-      });
+      res.cookie("token", generateToken(user), cookieOptions);
       res.status(200).json({
         user: {
           id: user._id,
@@ -117,8 +114,9 @@ export const loginUser = async (req, res) => {
 export const logoutUser = (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
-    secure: "false",
-    sameSite: "Strict",
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
+    path: "/",
   });
   res.status(200).json({ message: "Logged out successfully" });
 };

@@ -3,7 +3,7 @@ import axios from "axios";
 
 // Axios instance with cookies
 const API = axios.create({
-  baseURL: "http://localhost:3000/api/users",
+  baseURL: import.meta.env.VITE_API_BASE_URL + "/api/users",
   withCredentials: true,
 });
 
